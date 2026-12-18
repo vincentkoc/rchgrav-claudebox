@@ -1,0 +1,20 @@
+name: AgentRinse integration test
+on:
+  push:
+    branches: [proof/agentrinse-saved-audit-readback]
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - name: Exercise the project Dockerfile generator
+        run: bash tests/test_dockerfile_template.sh
+      - name: Check the shell baseline
+        run: bash tooling/ci/shellcheck-baseline.sh main.sh lib/*.sh .builder/*.sh tests/test_*.sh
+      - name: Build current and cached core, audit and reopen two slots
+        run: bash .github/agentrinse-profile-test.sh
